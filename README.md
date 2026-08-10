@@ -29,7 +29,7 @@ MACHINA is the orchestration layer that plans the whole, assigns the team, and l
 ## Phases
 
 1. **PLANNING** — lead picks an interaction mode (auto / ask on trade-offs / ask everything), generates the aspect list dynamically, and for each aspect defines: goal, bar (reference quality), required capability, builder model, critic model.
-2. **CONTRACT** — lead writes `CONTRAKT.md`: file ownership per aspect, interface signatures, data formats — so aspects can run in parallel without collision.
+2. **CONTRACT** — lead writes `CONTRACT.md`: file ownership per aspect, interface signatures, data formats — so aspects can run in parallel without collision.
 3. **CONFIG** — lead appends agents to `opencode.json` (`machina_<aspect>`, `machina_<aspect>_critic`, `machina_global_critic`) with matched models.
 4. **DAG EXECUTION** — lead detects dependencies between aspects; independent ones fan out in parallel, dependent ones wait. Each aspect loops builder → critic until its bar is met.
 5. **INTEGRATION** — lead assembles the whole per the contract.
@@ -43,7 +43,7 @@ MACHINA is the orchestration layer that plans the whole, assigns the team, and l
 - **Models matched to capability** — vision for visual judging, audio-capable for sound, fast models for grunt work.
 - **Contract before parallelism** — aspects only touch their own files.
 - **3–5 aspects max** — more means chaos and cost.
-- **State lives in files** (`MACHINA_STATE.md`, `CONTRAKT.md`), not in context.
+- **State lives in files** (`MACHINA_STATE.md`, `CONTRACT.md`), not in context.
 
 ## Interaction Modes
 
