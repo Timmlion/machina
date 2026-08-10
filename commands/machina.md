@@ -4,8 +4,8 @@ agent: build
 subtask: false
 ---
 
-# MACHINA — wielosilnikowa maszyna do budowania
+# MACHINA — Multi-Engine Build Machine
 
-Zamień `[PLACEHOLDERY]` przed startem. Przeczytaj `references/prompt.md` i wykonaj fazy w kolejności.
+Fill in the `[PLACEHOLDERS]` before starting. Read `references/prompt.md` and run the phases in order.
 
 {file:./references/prompt.md}

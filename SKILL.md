@@ -1,99 +1,99 @@
 ---
 name: machina
-description: "MACHINA: wielosilnikowa maszyna do budowania. Planowanie całości → zespół specjalistów per aspekt (builder+critic z dobranymi modelami) → DAG execution → integracja + globalny krytyk. Dla dużych projektów gdzie gauntlet-loop to za mało."
+description: "MACHINA: multi-engine build machine. Whole-project planning → team of specialist agents per aspect (builder+critic with models matched to capability) → DAG execution → integration + global critic. For large projects where gauntlet-loop is not enough."
 ---
 
-# MACHINA — wielosilnikowa maszyna do budowania
+# MACHINA — Multi-Engine Build Machine
 
-Ewolucja Gauntlet Loop dla projektów z wieloma niezależnymi domenami (gry, aplikacje z silnikiem+grafiką+audio+UI+siecią, systemy wielomodułowe). Zamiast jednego buildera i jednego krytyka — MACHINA buduje **zespół specjalistów** pod konkretny projekt: każdy aspekt ma własnego agenta budującego + własnego krytyka z modelem dobranym pod capability (vision, audio, code).
+An evolution of the Gauntlet Loop for projects with multiple independent domains (games, apps with engine+graphics+audio+UI+network, multi-module systems). Instead of one builder and one critic, MACHINA assembles a **team of specialists** for the specific project: each aspect gets its own builder agent + its own critic running a model matched to the required capability (vision, audio, code).
 
-**Nazwa:** MACHINA, bo to wielosilnikowa maszyna do budowania — każdy silnik (aspekt) pracuje na swoim paliwie (model), a dyrygent spina je w działającą całość.
+**Name:** MACHINA, because it's a multi-engine build machine — each engine (aspect) runs on its own fuel (model), and the lead wires them together into a working whole.
 
-## Kiedy używać
+## When to use
 
-- Projekt ma 3+ wyraźnych domen (np. gra: mechanika, grafika, audio, UI)
-- Każda domena wymaga innego capability modelu (krytyk z vision do oceny grafiki, agent audio multimodalny itd.)
-- Gauntlet Loop z jednym builderem nie wystarcza (kolejka, kontekst, mieszanie domen)
+- The project has 3+ distinct domains (e.g. game: mechanics, graphics, audio, UI)
+- Each domain needs a different model capability (vision critic for graphics, multimodal audio agent, etc.)
+- Gauntlet Loop with a single builder is not enough (queue, context, domain mixing)
 
-Dla prostych projektów (1-2 pliki, jedna domena) użyj zwykłego gauntlet-loop — MACHINA to overkill.
+For simple projects (1-2 files, one domain) use plain gauntlet-loop — MACHINA is overkill.
 
-## Role (5)
+## Roles (5)
 
-| Rola | Funkcja | Model (przykład) |
+| Role | Function | Model (example) |
 |---|---|---|
-| **Lead (dyrygent)** | planowanie, DAG, kontrakt, integracja | najmocniejszy model (np. deepseek-v4-pro) |
-| **Specjalista** ×N | buduje swój aspekt | wg capability aspektu |
-| **Krytyk aspektu** ×N | harsh, blind A/B vs reference, vision jeśli trzeba | model z vision (np. qwen3.7-flash) |
-| **Globalny krytyk** | ocenia CAŁOŚĆ po integracji | model z vision, świeży kontekst |
-| *(opcjonalnie)* **Agent audio** | multimodalny (Gemini/GPT-4o-audio) przez MCP | wg dostępności |
+| **Lead (conductor)** | planning, dependency DAG, contract, integration | strongest model (e.g. deepseek-v4-pro) |
+| **Specialist** ×N | builds its aspect | per aspect capability |
+| **Aspect Critic** ×N | harsh, blind A/B vs bar, vision if visual | vision-capable model (e.g. qwen3.7-flash) |
+| **Global Critic** | judges the WHOLE after integration | vision-capable model, fresh context |
+| *(optional)* **Audio Agent** | multimodal (Gemini/GPT-4o-audio via MCP) | per availability |
 
-## Fazy
+## Phases
 
-1. **PLANNING** — lead wybiera tryb interakcji, dynamicznie generuje listę aspektów, dla każdego: cel, bar (wzorzec), capability, model buildera i krytyka
-2. **CONTRACT** — lead pisze `CONTRAKT.md`: interfejsy, sygnatury, formaty, ścieżki plików
-3. **CONFIG** — lead dopisuje agentów do `opencode.json`
-4. **DAG EXECUTION** — zależności między aspektami, niezależne lecą równolegle (fan-out), każdy w pętli builder→critic
-5. **INTEGRATION** — lead składa całość wg kontraktu
-6. **FINAL CRITIQUE** — globalny krytyk ocenia całość blind vs reference, wskazuje największą lukę
-7. **LOOP** — aż bar osiągnięty lub Adam mówi stop
+1. **PLANNING** — lead picks the interaction mode, dynamically generates the aspect list; for each: goal, bar (reference), capability, builder model, critic model
+2. **CONTRACT** — lead writes `CONTRACT.md`: interfaces, signatures, formats, file ownership
+3. **CONFIG** — lead appends agents to `opencode.json`
+4. **DAG EXECUTION** — dependencies between aspects; independent ones run in parallel (fan-out), each in a builder→critic loop
+5. **INTEGRATION** — lead assembles the whole per the contract
+6. **FINAL CRITIQUE** — global critic judges the whole, blind A/B vs reference, names the single biggest gap
+7. **LOOP** — until the bar is met or Adam says stop
 
-## Tryb interakcji (wybierany na starcie planowania)
+## Interaction mode (chosen at the start of planning)
 
-Lead wybiera JEDEN z trzech trybów (lub pyta Adama, jeśli niejasne):
+Lead picks ONE of three modes (or asks Adam if unclear):
 
-- **AUTO** — lead sam brainstormuje aspekty, bez pytań; prezentuje plan do akceptacji
-- **SPORNE** — lead pyta tylko o rzeczy niejednoznaczne / z realnym trade-offem
-- **WSZYSTKO** — pełny dialog, lead pyta o każdy aspekt (jak superpowers brainstorming)
+- **AUTO** — lead brainstorms aspects on its own, no questions; presents the plan for approval
+- **TRADE-OFFS** — lead asks only about things that are genuinely ambiguous / have a real trade-off
+- **FULL** — full dialogue, lead asks about every aspect (superpowers-style brainstorming)
 
-Wybór zależy od projektu: mały, dobrze zdefiniowany → AUTO; duży, kreatywny → WSZYSTKO.
+Choice depends on the project: small and well-defined → AUTO; large and creative → FULL.
 
-## Zależności (DAG)
+## Dependencies (DAG)
 
-Lead wykrywa zależności między aspektami (np. audio ← mechanika, grafika ← silnik) i tworzy graf:
-- **niezależne aspekty** → równolegle (fan-out subagentów)
-- **zależne** → dopiero po swoich zależnościach
-- Aspekt startuje gdy jego zależności mają zamknięty kontrakt + wersję roboczą
+Lead detects dependencies between aspects (e.g. audio ← mechanics, graphics ← engine) and builds a graph:
+- **independent aspects** → run in parallel (subagent fan-out)
+- **dependent** → only after their dependencies
+- An aspect starts when its dependencies have a closed contract + working draft
 
-## Kontrakt (CONTRAKT.md)
+## Contract (CONTRACT.md)
 
-Pisany przez lead przed wykonaniem. Zawiera:
-- listę plików per aspekt (żeby nie było kolizji)
-- sygnatury funkcji / interfejsy między aspektami
-- formaty danych (np. JSON state, ścieżki assetów)
-- bar jakości per aspekt (co krytyk porównuje)
+Written by the lead before execution. Contains:
+- file ownership list per aspect (no collisions)
+- function signatures / interfaces between aspects
+- data formats (e.g. JSON state, asset paths)
+- quality bar per aspect (what the critic compares against)
 
-## Konfiguracja opencode.json
+## opencode.json config
 
-Lead na starcie fazy CONFIG dopisuje agentów wg wzorca:
-`machina_<aspect>` (specjalista) i `machina_<aspect>_critic` (krytyk), plus `machina_global_critic`.
+Lead appends agents in phase CONFIG using the pattern:
+`machina_<aspect>` (specialist) and `machina_<aspect>_critic` (critic), plus `machina_global_critic`.
 
-⚠️ **Zmiana opencode.json wymaga restartu sesji opencode.** Skill musi obsłużyć ten cykl:
-1. Lead dopisuje agentów do configu
-2. Adam restartuje sesję opencode (nowa sesja w tym samym workspace)
-3. `/machina continue` — lead czyta stan z `MACHINA_STATE.md` i kontynuuje
+⚠️ **Editing opencode.json requires an opencode session restart.** The skill must handle this cycle:
+1. Lead appends agents to the config
+2. Adam restarts the opencode session (new session in the same workspace)
+3. `/machina continue` — lead reads state from `MACHINA_STATE.md` and continues
 
-## Limity i koszty
+## Limits and costs
 
-- Skill proponuje **3-5 aspektów max** (więcej = chaos + koszt)
-- Przed pełnym fan-outem lead pyta o zgodę (jeśli tryb na to pozwala)
-- Budżet tokenów: lead trzyma MACHINA_STATE.md jako zewnętrzną pamięć, żeby nie trzymać wszystkiego w kontekście
+- Skill proposes **3-5 aspects max** (more = chaos + cost)
+- Before the full fan-out the lead asks for approval (if the mode allows)
+- Token budget: lead keeps `MACHINA_STATE.md` as external memory so it doesn't hold everything in context
 
-## Pliki stanu (w workspace projektu)
+## State files (in the project workspace)
 
-- `MACHINA_STATE.md` — plan, DAG, status każdego aspektu (planowany/aktywny/done/blocked), model per agent
-- `CONTRAKT.md` — kontrakt między aspektami
+- `MACHINA_STATE.md` — plan, DAG, status of each aspect (planned/active/done/blocked), model per agent
+- `CONTRACT.md` — the contract between aspects
 
-## Krytyka
+## Critique
 
-- Krytyk aspektu NIGDY nie ocenia własnej pracy (oddzielny agent, świeży kontekst)
-- Krytyk sprawdza RZECZYWISTY artefakt (piksele, dźwięk, testy, rendered page) — nie summary buildera
-- Blind A/B vs reference, wskazuje JEDNĄ największą lukę, odsyła do buildera
-- Globalny krytyk robi to samo na poziomie CAŁOŚCI po integracji
+- An aspect critic NEVER grades its own work (separate agent, fresh context)
+- Critics inspect the ACTUAL artifact (pixels, audio, tests, rendered page) — never a builder summary
+- Blind A/B vs the bar, names the SINGLE biggest gap, sends it back to the builder
+- The global critic does the same at the WHOLE level after integration
 
 ## Pitfalls
 
-- Nie mieszaj ról w jednym agencie (specjalista ≠ krytyk)
-- Nie pozwól aspektom pisać do cudzych plików (kontrakt!)
-- Audio multimodalne może nie działać przez opencode.json → fallback LLM + narzędzia (MusicGen, Suno API)
-- Restart sesji po edycji configu — bez tego nowi agenci nie istnieją
-- Arcade_game jest w trakcie — nie testować na aktywnym projekcie
+- Don't mix roles in one agent (specialist ≠ critic)
+- Don't let aspects write to each other's files (contract!)
+- Multimodal audio may not work through opencode.json → fallback LLM + tools (MusicGen, Suno API)
+- Session restart needed after config edits — without it the new agents don't exist
+- Don't test on an active project

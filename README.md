@@ -50,8 +50,8 @@ MACHINA is the orchestration layer that plans the whole, assigns the team, and l
 Chosen at the start of planning, per project:
 
 - **AUTO** — lead brainstorms aspects autonomously, presents the plan for approval.
-- **SPORNE** — lead asks only about things with real trade-offs.
-- **WSZYSTKO** — full dialogue, lead asks about every aspect (superpowers-style brainstorming).
+- **TRADE-OFFS** — lead asks only about things with real trade-offs.
+- **FULL** — full dialogue, lead asks about every aspect (superpowers-style brainstorming).
 
 ## Installation
 

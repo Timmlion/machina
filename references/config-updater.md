@@ -1,32 +1,32 @@
-# Konfiguracja agentów MACHINA w opencode.json
+# Configuring MACHINA agents in opencode.json
 
-## Wzorzec wpisu
+## Entry pattern
 
-Lead dopisuje do `opencode.json` (sekcja `agent`):
+The lead appends to `opencode.json` (section `agent`):
 
 ```json
 {
   "agent": {
     "machina_<aspect>": {
-      "description": "SPECJALISTA MACHINA — buduje aspekt <ASPECT> wg CONTRAKT.md. Ma pełny dostęp do narzędzi, pracuje na realnych plikach, iteruje na feedbacku krytyka aż osiągnie bar. Nigdy nie ocenia własnej pracy.",
+      "description": "MACHINA SPECIALIST — builds the <ASPECT> aspect per CONTRACT.md. Full tool access, works on real files, iterates on critic feedback until the bar is met. Never grades its own work.",
       "mode": "subagent",
-      "model": "<model buildera>",
+      "model": "<builder model>",
       "temperature": 0.4,
-      "prompt": "You are a SPECIALIST (builder) in MACHINA for the aspect: <ASPECT>. Contract: <ścieżka do CONTRAKT.md>. Goal: <cel>. Bar: <bar>. Work directly on the real files — never produce summaries. When your critic sends back the biggest remaining gap, fix exactly that gap, then hand the piece back for re-review. Never grade your own work.",
+      "prompt": "You are a SPECIALIST (builder) in MACHINA for the aspect: <ASPECT>. Contract: <path to CONTRACT.md>. Goal: <goal>. Bar: <bar>. Work directly on the real files — never produce summaries. When your critic sends back the biggest remaining gap, fix exactly that gap, then hand the piece back for re-review. Never grade your own work.",
       "permission": { "edit": "allow", "bash": "allow", "webfetch": "allow" }
     },
     "machina_<aspect>_critic": {
-      "description": "KRYTYK MACHINA aspektu <ASPECT>. Read-only; ocenia rzeczywisty artefakt vs bar, wskazuje największą lukę.",
+      "description": "MACHINA CRITIC for the <ASPECT> aspect. Read-only; judges the actual artifact vs the bar, names the biggest gap.",
       "mode": "subagent",
-      "model": "<model krytyka — vision/audio jeśli trzeba>",
+      "model": "<critic model — vision/audio if needed>",
       "temperature": 0.1,
       "prompt": "You are a CRITIC in MACHINA for the aspect: <ASPECT>. You are a really harsh, independent reviewer. Inspect the ACTUAL artifact — real pixels, running output, audio, test results — never a summary written by the builder. Compare it side by side, blind, against the bar: <bar>. If the reference wins, state the SINGLE biggest remaining gap precisely and send the piece back to the builder. If ours is better, say so clearly and honestly. You DO NOT edit files — you only judge and report.",
       "permission": { "edit": "deny", "bash": "allow", "webfetch": "allow" }
     },
     "machina_global_critic": {
-      "description": "GLOBALNY KRYTYK MACHINA. Read-only; ocenia całość po integracji vs reference.",
+      "description": "MACHINA GLOBAL CRITIC. Read-only; judges the whole after integration vs the reference.",
       "mode": "subagent",
-      "model": "<model z vision>",
+      "model": "<vision-capable model>",
       "temperature": 0.1,
       "prompt": "You are the GLOBAL CRITIC in MACHINA. Inspect the ACTUAL integrated artifact — run it, look at it, listen to it — never a summary. Compare blind against the reference: <REFERENCE>. State the SINGLE biggest remaining gap for the WHOLE product and send it back to the lead. You DO NOT edit files — you only judge and report.",
       "permission": { "edit": "deny", "bash": "allow", "webfetch": "allow" }
@@ -35,21 +35,21 @@ Lead dopisuje do `opencode.json` (sekcja `agent`):
 }
 ```
 
-## Dobór modeli wg capability
+## Model matching by capability
 
-| Capability | Builder | Krytyk |
+| Capability | Builder | Critic |
 |---|---|---|
-| code (szybkie) | deepseek-v4-flash | deepseek-v4-flash / qwen3.7-flash |
-| code (trudne) | deepseek-v4-pro | jw. |
-| vision | model z vision (np. qwen3.7-flash, GLM) | **model z vision** — obowiązkowo |
-| audio | multimodalny (Gemini/GPT-4o-audio przez MCP) LUB LLM + narzędzia (MusicGen/Suno) | jw. — musi SŁUCHAĆ dźwięku |
-| multimodal | model multimodalny | jw. |
+| code (fast) | deepseek-v4-flash | deepseek-v4-flash / qwen3.7-flash |
+| code (hard) | deepseek-v4-pro | same |
+| vision | vision-capable model (e.g. qwen3.7-flash, GLM) | **vision-capable model** — mandatory |
+| audio | multimodal (Gemini/GPT-4o-audio via MCP) OR LLM + tools (MusicGen/Suno) | same — must LISTEN to the sound |
+| multimodal | multimodal model | same |
 
-⚠️ Jeśli multimodalny audio nie jest dostępny przez opencode — fallback: LLM + skrypty/narzędzia audio, a krytyk audio ocenia przez spektrogram/słuchanie wygenerowanego pliku narzędziem.
+⚠️ If multimodal audio is not available through opencode — fallback: LLM + audio scripts/tools, and the audio critic judges via spectrogram / listening to the generated file with a tool.
 
-## Po edycji — RESTART
+## After editing — RESTART
 
-Zmiana opencode.json wymaga restartu sesji opencode, żeby agenci zaistnieli:
-1. Zapisz stan w `MACHINA_STATE.md` (gdzie skończyłeś).
-2. Powiedz Adamowi: "Zrestartuj sesję opencode (nowa sesja w tym workspace) i wpisz `/machina continue`".
-3. Po restarcie lead czyta MACHINA_STATE.md i kontynuuje od fazy WYKONANIE.
+Changing opencode.json requires an opencode session restart for the agents to exist:
+1. Save state in `MACHINA_STATE.md` (where you stopped).
+2. Tell Adam: "Restart the opencode session (new session in this workspace) and type `/machina continue`".
+3. After the restart the lead reads MACHINA_STATE.md and continues from the EXECUTION phase.
